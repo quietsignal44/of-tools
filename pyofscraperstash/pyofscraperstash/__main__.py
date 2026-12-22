@@ -1711,6 +1711,11 @@ async def detect_unlocked_not_downloaded(
         WHERE downloaded = 1
           AND (filename IS NULL OR filename = '')
           AND unlocked = 1
+          AND NOT EXISTS (
+            SELECT 1 FROM medias m2
+            WHERE m2.post_id = medias.post_id
+              AND m2.filename IS NOT NULL AND m2.filename != ''
+          )
     """
     fixable = []
     locked = []
