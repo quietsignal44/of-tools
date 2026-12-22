@@ -820,6 +820,8 @@ def create_nested_path_or_conditions(
     """
     Recursively nests conditions using 'OR' without creating unnecessary lists.
     """
+    if len(conditions) == 0:
+        return {}
     if len(conditions) == 1:
         return conditions[0]
     if len(conditions) == 2:
@@ -873,6 +875,8 @@ def process_db_row_image_files(
     or_conditions = [
         {"path": {"modifier": "INCLUDES", "value": path}} for path in paths if path
     ]
+    if not or_conditions:
+        return []
     nested_or_conditions = create_nested_path_or_conditions(or_conditions)
     filter_params = {"per_page": -1, "q": performer}
     fragment = """id
@@ -1030,6 +1034,9 @@ def process_db_row_scene_files(
             file_logger.error(f"Error: {e}")
             continue
         paths.append(path)
+    if not paths:
+        file_logger.warning("No valid paths found for scene file matching — skipping Stash query")
+        return []
     or_conditions = [
         {"path": {"modifier": "INCLUDES", "value": path}} for path in paths
     ]
